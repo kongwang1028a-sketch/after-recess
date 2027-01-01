@@ -93,22 +93,47 @@ const vert=()=>S.dir==='v';
 const max=()=>vert()?P.scrollWidth-P.clientWidth:P.scrollHeight-P.clientHeight;
 const at=()=>vert()?-P.scrollLeft:P.scrollTop;
 const to=(x,smooth)=>P.scrollTo({[vert()?'left':'top']:vert()?-x:x,behavior:smooth&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'instant'});
-const ratio=()=>{const m=max();return m<8?1:Math.min(1,Math.max(0,at()/m))};
+// 長篇把後面的章接在同一頁：每章一個 section，cur.c 是畫面最前面的那一章
+const sec=()=>T.querySelector(`[data-c="${cur.c}"]`)||T;
+function box(){ // 目前這一章的起點，與可以捲動的長度
+  const b=P.getBoundingClientRect(), r=sec().getBoundingClientRect(), v=vert(), i=cur.c===+T.firstElementChild?.dataset.c;
+  const s=i?0:at()+(v?b.right-r.right:r.top-b.top)-8, e=at()+(v?b.right-r.left:r.bottom-b.top);
+  return {s,n:Math.max(0,(cur.c===+T.lastElementChild?.dataset.c?max()+(v?P.clientWidth:P.clientHeight):e)-s-(v?P.clientWidth:P.clientHeight))};
+}
+const ratio=()=>{const {s,n}=box();return n<8?1:Math.min(1,Math.max(0,(at()-s)/n))};
 // 目前畫面最前面的段落，以及在段落裡的比例
 function anchor(){
-  const k=T.children, b=P.getBoundingClientRect(), v=vert(), edge=v?b.right-44:b.top+60;
-  let lo=0, hi=k.length-1;
+  const k=sec().children, b=P.getBoundingClientRect(), v=vert(), edge=v?b.right-44:b.top+60;
+  let lo=0, hi=k.length-1; if(hi<0) return {i:0,f:-1};
   while(lo<hi){ const m=(lo+hi)>>1, r=k[m].getBoundingClientRect(); (v?r.left<edge-2:r.bottom>edge+2)?hi=m:lo=m+1; }
   const r=k[lo].getBoundingClientRect(), f=v?(r.right-edge)/r.width:(edge-r.top)/r.height;
   return {i:lo,f:at()<4?-1:Math.min(.99,Math.max(0,f))};
 }
 function go(a){
-  const e=T.children[a?.i]; if(!a||a.f<0||!e) return to(0);
+  const e=sec().children[a?.i]; if(!a||a.f<0||!e) return to(box().s);
   const b=P.getBoundingClientRect(), r=e.getBoundingClientRect();
   to(at()+(vert()?(b.right-44)-(r.right-a.f*r.width):(r.top+a.f*r.height)-(b.top+60)));
 }
+// 捲過章與章的交界時，換掉目前的章；快到底時接上下一章
+function where(){
+  if(T.children.length>1&&!drag){
+    const b=P.getBoundingClientRect(), v=vert(), edge=v?b.right-44:b.top+60; let c=cur.c;
+    for(const s of T.children){ const r=s.getBoundingClientRect(); if(v?r.right>=edge:r.top<=edge) c=+s.dataset.c; }
+    if(c!==cur.c){
+      for(let i=cur.c;i<c;i++) done[cur.w.id+'-'+i]=1;
+      if(c>cur.c) save('ato-done',done);
+      cur.c=c; head(); history.replaceState(null,'','#'+cur.w.id+'-'+c);
+    }
+  }
+  more();
+}
+function more(){
+  const view=vert()?P.clientWidth:P.clientHeight, c=+T.lastElementChild?.dataset.c;
+  if(c&&c<cur.w.ch.length&&max()-at()<view*2){ T.insertAdjacentHTML('beforeend',chap(cur.w,c+1)); more(); }
+}
 let timer=0, lastAt=0;
 function progress(){
+  where();
   const r=ratio(); $('pct').value=Math.round(r*100)+'%'; if(document.activeElement!==$('seek')||!drag) $('seek').value=r*1000;
   clearTimeout(timer); timer=setTimeout(keep,250);
 }
@@ -144,9 +169,9 @@ addEventListener('keydown',e=>{
   const n={ArrowLeft:v?1:-1,ArrowRight:v?-1:1,PageDown:1,PageUp:-1,' ':e.shiftKey?-1:1}[k];
   if(k===' '&&e.target.matches('button,a')) return;
   if(n){ e.preventDefault(); page(n); }
-  else if(k==='Home'){ e.preventDefault(); to(0); } else if(k==='End'){ e.preventDefault(); to(max()); }
+  else if(k==='Home'){ e.preventDefault(); to(box().s); } else if(k==='End'){ e.preventDefault(); const {s,n}=box(); to(s+n); }
 });
-$('seek').addEventListener('input',()=>{drag=true;quiet++;to($('seek').value/1000*max());setTimeout(()=>{quiet--;lastAt=at()},80)});
+$('seek').addEventListener('input',()=>{drag=true;quiet++;{const {s,n}=box();to(s+$('seek').value/1000*n)};setTimeout(()=>{quiet--;lastAt=at()},80)});
 $('seek').addEventListener('change',()=>{drag=false;$('seek').blur()});
 
 const near=(w,c,d)=>{ // 前後章；長篇讀完接故事時間上的下一部
@@ -155,18 +180,24 @@ const near=(w,c,d)=>{ // 前後章；長篇讀完接故事時間上的下一部
   return {id:x.id+'-'+(d>0?1:x.ch.length),t:x.no?name(x):'《'+x.title+'》',other:1};
 };
 const para=s=>{const t=esc(s);return s==='＊'?'<p class="br">＊</p>':'<p>'+t.replace(/(?<![0-9A-Za-z&#.:/])\d{2}(?![0-9A-Za-z;.:/])/g,'<span class="tcy">$&</span>')+'</p>'};
+function chap(w,c){
+  const d=files[w.id][c-1], n=c===w.ch.length&&near(w,c,1);
+  return `<section data-c="${c}"><h2>${w.no?`<small>${esc(w.no)}</small>${esc(w.title)}`:`<small>${esc(w.title)}${d.g?'　'+esc(d.g):''}</small>${esc(d.t)}`}</h2>${d.p.map(para).join('')}${c<w.ch.length?'':`<div class="end">${n?`<a class="go" href="#${n.id}">接著讀　${esc(n.t)}</a>`:''}<a href="#${w.no?'':w.id}">${w.no?'回書架':'回目錄'}</a></div>`}</section>`;
+}
+function head(){
+  const {w,c}=cur, t=w.no?w.title:w.ch[c-1][0];
+  $('rt').textContent=t; document.title=t+'｜'+(w.no||w.title);
+  $('prev').disabled=!near(w,c,-1); $('next').disabled=!near(w,c,1);
+}
 async function read(w,c){
   quiet++; const tok=read.tok={}; 
   try{
     $('home').hidden=$('book').hidden=true; $('reader').hidden=false; document.body.style.overflow='hidden';
     if(!files[w.id]){ T.innerHTML='<p>載入中</p>'; const r=await fetch('books/'+w.id+'.json'); if(!r.ok) throw 0; files[w.id]=await r.json(); }
     if(read.tok!==tok) return;
-    const d=files[w.id][c-1], n=near(w,c,1); cur={w,c};
-    T.lang=w.lang||'zh-Hant';
-    T.innerHTML=`<h2>${w.no?`<small>${esc(w.no)}</small>${esc(w.title)}`:`<small>${esc(w.title)}${d.g?'　'+esc(d.g):''}</small>${esc(d.t)}`}</h2>${d.p.map(para).join('')}<div class="end">${n?`<a class="go" href="#${n.id}">${n.other?'接著讀　':'下一章　'}${esc(n.t)}</a>`:''}<a href="#${w.no?'':w.id}">${w.no?'回書架':'回目錄'}</a></div>`;
-    $('rt').textContent=w.no?w.title:d.t; document.title=(w.no?w.title:d.t)+'｜'+(w.no||w.title);
+    cur={w,c}; T.lang=w.lang||'zh-Hant'; T.innerHTML=chap(w,c); head();
     $('back').href='#'+(w.no?'':w.id); $('back').setAttribute('aria-label',w.no?'回書架':'回作品頁'); $('btoc').hidden=!!w.no;
-    $('prev').disabled=!near(w,c,-1); $('next').disabled=!n; $('prev').textContent=w.no?'上一篇':'上一章'; $('next').textContent=w.no?'下一篇':'下一章';
+    $('prev').textContent=w.no?'上一篇':'上一章'; $('next').textContent=w.no?'下一篇':'下一章';
     apply(); bars(true);
     const p=pos[w.id], a=p&&p.c===c&&p.r<.97?p:null; go(a);
     if(a&&document.fonts) await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]), read.tok===tok&&!at.moved&&go(a);

@@ -54,6 +54,7 @@ footer{padding:24px var(--g,16px) 40px;color:var(--dim);font-size:14px;border-to
 #text{font-family:var(--ff);font-size:var(--fs);line-height:var(--lh);max-width:min(40em,100%);margin:auto;padding:calc(72px + env(safe-area-inset-top)) max(var(--pad),env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(var(--pad),env(safe-area-inset-left));text-align:justify;line-break:strict;overflow-wrap:break-word}
 #text h2{font-family:inherit;font-size:1.35em;margin:0 0 2em;line-height:1.5;text-align:start}
 #text h2 small{display:block;font-size:.62em;font-weight:400;color:var(--dim)}
+#text section+section{margin-top:5em;padding-top:4em;border-top:1px solid var(--line)}
 #text p{margin:0 0 1em}
 .indent #text p{margin:0;text-indent:2em}
 #text p.br{text-align:center;text-indent:0;margin:1.4em 0;color:var(--dim)}
@@ -61,6 +62,7 @@ footer{padding:24px var(--g,16px) 40px;color:var(--dim);font-size:14px;border-to
 .end a{border:1px solid var(--line);border-radius:6px;padding:12px 18px}.end a.go{border:0}
 .v #page{overflow:auto hidden;writing-mode:vertical-rl}
 .v #text{writing-mode:vertical-rl;height:100%;max-width:none;width:max-content;min-width:100%;margin:0;padding:calc(64px + env(safe-area-inset-top)) max(var(--pad),40px) calc(80px + env(safe-area-inset-bottom)) max(var(--pad),40px)}
+.v #text section+section{margin:0 5em 0 0;padding:0 4em 0 0;border-top:0;border-right:1px solid var(--line)}
 .v #text h2{margin:0 0 0 2em}.v #text p{margin:0 0 0 1em}.v.indent #text p{margin:0}.v #text p.br{margin:0 1.4em}
 .v .end{margin:0 3em 0 0;align-items:flex-start}
 .tcy{text-combine-upright:all}
