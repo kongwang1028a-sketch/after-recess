@@ -85,3 +85,12 @@ dialog::backdrop{background:#0006}
 #toc{width:min(420px,88%);max-width:none;height:100dvh;max-height:none;margin:0 0 0 auto;overflow:auto}
 @media(max-width:480px){.bottom button{padding:0 8px;font-size:15px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.fl,.fp{position:absolute;overflow:visible;pointer-events:none}
+.ly{left:max(-22px,-1.6vw);bottom:-64px;height:min(74%,390px);width:auto}
+.sa{right:-10px;top:-10px;width:clamp(190px,29vw,390px)}
+.fp{aspect-ratio:1;opacity:.9}
+.st{fill:none;stroke:#ff6f6a;stroke-width:1.35;stroke-linecap:round}.pb{fill:#a70f2c}.pf{fill:url(#rf)}.vn{fill:none;stroke:#ffc2a4;stroke-width:.8;opacity:.7}.an{fill:#f9dd94}
+.br path,.tw{fill:none;stroke:#8d5f4c;stroke-linecap:round}.tw{stroke:#a8795a;stroke-width:1.6}.cx{fill:#a13a55}
+.ve{fill:none;stroke:#f29ab5;stroke-width:.7;opacity:.6}.sf{stroke:#d9486f;stroke-width:.9}.sd{fill:#f3c95f}
+@media(max-width:600px){.hero{min-height:568px;align-items:start;padding-top:128px}.ly{height:226px;left:-22px;bottom:-62px}.sa{width:214px}}
