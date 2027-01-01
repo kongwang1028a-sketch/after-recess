@@ -73,12 +73,12 @@ footer{padding:24px var(--g,16px) 40px;color:var(--dim);font-size:14px;border-to
 .hide .ui{visibility:hidden;transition:transform .18s,visibility 0s .18s}
 dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:16px 20px max(20px,env(safe-area-inset-bottom))}
 dialog::backdrop{background:#0006}
-#set{width:min(520px,100%);max-width:100%;max-height:82dvh;margin:auto auto 0;border-radius:14px 14px 0 0;overflow:auto}
-#set::backdrop{background:#0002}
-#set form{display:flex;justify-content:space-between;align-items:center}#set h2{font-size:20px}
+#set{width:min(520px,100%);max-width:100%;max-height:60dvh;margin:auto auto 0;border-radius:12px 12px 0 0;overflow:auto;padding:8px 12px max(10px,env(safe-area-inset-bottom));font-size:13px}
+#set::backdrop{background:none}
 .x{color:var(--accent);font-weight:600}
-.row{display:grid;grid-template-columns:5.6em minmax(0,1fr);align-items:center;gap:8px;padding:5px 0}
-.seg button{padding:0 4px}
+.row{display:flex;gap:8px;padding:3px 0}
+.f{flex:1;display:flex;align-items:center;gap:6px}.f>:first-child{flex:none;color:var(--dim)}.f>:last-child{flex:1}
+#set button{min-height:34px;padding:0 3px}#set .x{padding:0 6px}#set input{height:34px}
 .step{display:flex;align-items:center}.step input{flex:1;width:60px}.step output{width:2em;text-align:right}
 #toc{width:min(420px,88%);max-width:none;height:100dvh;max-height:none;margin:0 0 0 auto;overflow:auto}
 @media(max-width:480px){.bottom button{padding:0 8px;font-size:15px}}

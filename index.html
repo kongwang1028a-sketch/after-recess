@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 
@@ -70,17 +70,13 @@
 
 <dialog id="toc" aria-label="目錄"></dialog>
 <dialog id="set" aria-label="顯示設定">
-  <form method="dialog"><h2>顯示設定</h2><button class="x">完成</button></form>
-  <div class="row"><label for="s-size">文字大小</label><div class="step"><button type="button" data-d="-1" aria-label="縮小">小</button><input id="s-size" type="range" min="13" max="36"><button type="button" data-d="1" aria-label="放大">大</button><output id="o-size"></output></div></div>
-  <div class="row"><span>字體</span><div class="seg" data-k="font"><button type="button" data-v="ming">明體</button><button type="button" data-v="hei">黑體</button><button type="button" data-v="kai">楷體</button><button type="button" data-v="yuan">圓體</button></div></div>
-  <div class="row"><span>排版方向</span><div class="seg" data-k="dir"><button type="button" data-v="h">橫排</button><button type="button" data-v="v">直排</button></div></div>
-  <div class="row"><span>背景</span><div class="seg" data-k="theme"><button type="button" data-v="auto">自動</button><button type="button" data-v="light">白</button><button type="button" data-v="sepia">米黃</button><button type="button" data-v="dark">夜間</button></div></div>
-  <div class="row"><span>行距</span><div class="seg" data-k="lh"><button type="button" data-v="1.6">窄</button><button type="button" data-v="1.95">中</button><button type="button" data-v="2.4">寬</button></div></div>
-  <div class="row"><span>段落</span><div class="seg" data-k="para"><button type="button" data-v="gap">空行</button><button type="button" data-v="indent">縮排</button></div></div>
-  <div class="row"><span>頁邊留白</span><div class="seg" data-k="pad"><button type="button" data-v="s">少</button><button type="button" data-v="m">中</button><button type="button" data-v="l">多</button></div></div>
-  <div class="row"><span>點左右翻頁</span><div class="seg" data-k="tap"><button type="button" data-v="1">開</button><button type="button" data-v="0">關</button></div></div>
+  <div class="row"><div class="f"><label for="s-size">大小</label><div class="step"><button type="button" data-d="-1" aria-label="縮小">小</button><input id="s-size" type="range" min="13" max="36"><button type="button" data-d="1" aria-label="放大">大</button><output id="o-size"></output></div></div><form method="dialog"><button class="x">完成</button></form></div>
+  <div class="row"><div class="f"><span>字體</span><div class="seg" data-k="font"><button type="button" data-v="ming">明體</button><button type="button" data-v="hei">黑體</button><button type="button" data-v="kai">楷體</button><button type="button" data-v="yuan">圓體</button></div></div></div>
+  <div class="row"><div class="f"><span>背景</span><div class="seg" data-k="theme"><button type="button" data-v="auto">自動</button><button type="button" data-v="light">白</button><button type="button" data-v="sepia">米黃</button><button type="button" data-v="dark">夜間</button></div></div></div>
+  <div class="row"><div class="f"><span>行距</span><div class="seg" data-k="lh"><button type="button" data-v="1.6">窄</button><button type="button" data-v="1.95">中</button><button type="button" data-v="2.4">寬</button></div></div><div class="f"><span>留白</span><div class="seg" data-k="pad"><button type="button" data-v="s">少</button><button type="button" data-v="m">中</button><button type="button" data-v="l">多</button></div></div></div>
+  <div class="row"><div class="f"><span>方向</span><div class="seg" data-k="dir"><button type="button" data-v="h">橫排</button><button type="button" data-v="v">直排</button></div></div><div class="f"><span>段落</span><div class="seg" data-k="para"><button type="button" data-v="gap">空行</button><button type="button" data-v="indent">縮排</button></div></div><div class="f"><span>翻頁</span><div class="seg" data-k="tap"><button type="button" data-v="1">點按</button><button type="button" data-v="0">關</button></div></div></div>
 </dialog>
 
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
