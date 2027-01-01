@@ -1,8 +1,6 @@
-:root{color-scheme:light;--bg:#fff;--ink:#1d2329;--dim:#5d6770;--line:#dfe3e6;--tint:#eef5f0;--accent:#c2352b;--on:#fff;
---sky:#bfe3ee;--sun:#fff6d8;--far:#93c6c4;--sea:#5aa5b6;--mid:#5d8fa0;--wall:#fdfbf4;--side:#d5d9d2;--roof:#33475b;--pane:#8fb3bf;--lit:#fff0b8;--curtain:#a5d6ba;--hair:#26323e;--awn:#c2352b;--road:#8a979e}
+:root{color-scheme:light;--bg:#fff;--ink:#1d2329;--dim:#5d6770;--line:#dfe3e6;--tint:#f8eef1;--accent:#9c1f45;--on:#fff;--h0:#4a0f2b;--h1:#4a0f2b;--h2:#571636;--g1:#f7e6bd;--g2:#d9b26a;--g3:#fff3d2;--hp:#f3dfc4}
 :root[data-t=sepia]{--bg:#f6ecd6;--ink:#3b2f22;--dim:#75654f;--line:#e0d1b2;--tint:#ece0c5;--accent:#a8362a}
-:root[data-t=dark]{color-scheme:dark;--bg:#15191c;--ink:#c9cdc9;--dim:#8d9698;--line:#2e363a;--tint:#1e2629;--accent:#ef8277;--on:#15191c;
---sky:#1b2f3d;--sun:#e8e6d2;--far:#1f4048;--sea:#16323e;--mid:#14252e;--wall:#5d6a70;--side:#414d54;--roof:#0e161b;--pane:#22323a;--lit:#ffe08f;--curtain:#86c29f;--hair:#0e161b;--awn:#8f3a32;--road:#0f171b}
+:root[data-t=dark]{color-scheme:dark;--bg:#15191c;--ink:#c9cdc9;--dim:#8d9698;--line:#2e363a;--tint:#261a20;--accent:#ee8fa8;--on:#1d1014;--h0:#22101a;--h1:#22101a;--h2:#2b1521;--g1:#e9d6a8;--g2:#b8934f;--g3:#f6e6bd;--hp:#d9c5a6}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-padding-top:16px;-webkit-text-size-adjust:100%}
@@ -14,11 +12,15 @@ button{background:none;border:0;cursor:pointer;min-height:44px;padding:0 12px}
 h1,h2,h3{font-family:"Noto Serif TC","Songti TC",PMingLiU,serif;font-weight:700;line-height:1.2;margin:0}
 input[type=range]{accent-color:var(--accent);height:44px}
 #home,#book{--g:max(16px,5vw)}
-.hero{position:relative;background:var(--sky);height:clamp(300px,52vh,520px);overflow:hidden}
-.hero svg{width:100%;height:100%;display:block}
-.title{position:absolute;left:var(--g,16px);top:clamp(22px,5vh,56px);color:var(--hair)}
-[data-t=dark] .title{color:#f0efe4}
-.title h1{font-size:clamp(34px,6vw,52px)}.title p{margin:8px 0 0;max-width:11em}
+.hero{position:relative;background:var(--h0);display:grid;place-items:center;min-height:clamp(380px,58vh,560px);padding:56px 24px;overflow:hidden}
+.bg{position:absolute;inset:0;width:100%;height:100%}
+.frame{position:absolute;inset:14px;border:1px solid var(--g2);outline:3px double var(--g2);outline-offset:-9px;opacity:.75}
+.c{position:absolute;width:clamp(104px,19vw,210px);aspect-ratio:1;fill:url(#gd);background:radial-gradient(circle at 0 0,var(--h0) 42%,transparent 66%)}
+.c1{left:8px;top:8px}.c2{right:8px;top:8px;transform:scaleX(-1)}.c3{left:8px;bottom:8px;transform:scaleY(-1)}.c4{right:8px;bottom:8px;transform:scale(-1)}
+.title{position:relative;text-align:center;width:min(600px,100%)}
+.title h1{margin:0;line-height:0}.title svg{display:block;margin:auto}
+.crest{width:min(330px,74%)}.name{width:min(540px,80vw)}.rule{width:min(400px,76%);margin-top:20px!important}
+.title p{margin:14px 0 0;color:var(--hp);font:16px/1.8 "Noto Serif TC","Songti TC",PMingLiU,serif}
 .bar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;padding:18px var(--g);background:var(--tint)}
 .bar p{margin:0;color:var(--dim)}
 #resume,.go{display:inline-flex;align-items:center;min-height:48px;padding:8px 20px;border-radius:6px;background:var(--accent);color:var(--on);font-weight:600}
@@ -38,7 +40,7 @@ input[type=range]{accent-color:var(--accent);height:44px}
 .w p{margin:2px 0 0}.w small{color:var(--dim);font-size:14px}
 .w .st{color:var(--accent)}
 footer{padding:24px var(--g,16px) 40px;color:var(--dim);font-size:14px;border-top:1px solid var(--line)}
-@media(max-width:600px){.hero{height:clamp(380px,56vh,470px)}.hero svg{position:absolute;bottom:0;height:72%}.title p{max-width:none}.tabs button{flex:1}.yr{display:block}.w{margin-inline:-12px}.tabs button{padding:0 8px}.tabs{width:100%}#q{max-width:none}}
+@media(max-width:600px){.hero{min-height:min(470px,68vh)}.tabs button{flex:1}.yr{display:block}.w{margin-inline:-12px}.tabs button{padding:0 8px}.tabs{width:100%}#q{max-width:none}}
 #book{max-width:820px;padding:16px var(--g) 64px}
 #book h1{font-size:clamp(30px,6vw,44px);margin:20px 0 12px}
 #book>p{margin:0 0 8px;max-width:38em}#book .go{margin:16px 0 24px}
