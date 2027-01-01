@@ -50,7 +50,7 @@ function change(k,v){
 const by=id=>cat.find(w=>w.id===id);
 const name=w=>w.no?w.no+'　'+w.title:w.title;
 const wan=n=>n>=1e4?(n/1e4).toFixed(n>=1e5?0:1)+' 萬字':n+' 字';
-const isDone=w=>w.ch.every((_,i)=>done[w.id+'-'+(i+1)]);
+const isDone=w=>!w.wip&&w.ch.every((_,i)=>done[w.id+'-'+(i+1)]);
 const readN=w=>w.ch.filter((_,i)=>done[w.id+'-'+(i+1)]).length;
 function status(w){
   if(isDone(w)) return '讀完了';
@@ -59,7 +59,7 @@ function status(w){
 }
 function row(w){
   const s=status(w), long=w.kind!=='番外';
-  return `<a class="w${long?'':' s'}" href="#${w.id}${long?'':'-1'}"><b>${esc(name(w))}</b>${long?`<p>${esc(w.blurb)}</p>`:''}<p><small>${esc(w.when)}　${long?w.ch.length+' 章　':esc(w.blurb)+'　'}${wan(w.n)}${s?`　<span class="st">${s}</span>`:''}</small></p></a>`;
+  return `<a class="w${long?'':' s'}" href="#${w.id}${long?'':'-1'}"><b>${esc(name(w))}</b>${long?`<p>${esc(w.blurb)}</p>`:''}<p><small>${esc(w.when)}　${long?w.ch.length+' 章'+(w.wip?'（連載中）':'')+'　':esc(w.blurb)+'　'}${wan(w.n)}${s?`　<span class="st">${s}</span>`:''}</small></p></a>`;
 }
 function home(){
   const q=$('q').value.trim(), g=new Map();
@@ -84,7 +84,7 @@ function chapters(w,on){
 }
 function book(w){
   const p=pos[w.id];
-  $('book').innerHTML=`<a class="dim" href="#">‹ 書架</a><h1>${esc(w.title)}</h1><p>${esc(w.blurb)}</p><p class="dim">${esc(w.when)}　${w.ch.length} 章　${wan(w.n)}${readN(w)?'　已讀 '+readN(w)+' 章':''}</p><a class="go" href="#${w.id}-${p?p.c:1}">${p?'繼續讀':'開始讀'}</a>${chapters(w,p?.c)}`;
+  $('book').innerHTML=`<a class="dim" href="#">‹ 書架</a><h1>${esc(w.title)}</h1><p>${esc(w.blurb)}</p><p class="dim">${esc(w.when)}　${w.ch.length} 章${w.wip?'（連載中）':''}　${wan(w.n)}${readN(w)?'　已讀 '+readN(w)+' 章':''}</p><a class="go" href="#${w.id}-${p?p.c:1}">${p?'繼續讀':'開始讀'}</a>${chapters(w,p?.c)}`;
 }
 
 /* ---------- 閱讀 ---------- */
