@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>休庭之後 小說書架</title>
+<meta name="claude:search" content="線上小說閱讀器，收錄一百多篇《魔法少女的魔女審判》非官方同人小說，依故事時間排成書架。讀者可以調整文字大小、字體、行距、橫排直排與夜間模式，會記住讀到的位置。外觀是清晨的小鎮與四樓的淡綠色窗簾。">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="home">
+  <header class="hero">
+    <svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <rect width="1200" height="520" fill="var(--sky)"/>
+      <circle cx="930" cy="120" r="46" fill="var(--sun)"/>
+      <path d="M0 330Q180 262 380 318T790 300T1200 330V520H0Z" fill="var(--far)"/>
+      <rect y="372" width="1200" height="60" fill="var(--sea)"/>
+      <g fill="var(--mid)">
+        <path d="M0 360h90v-46h70v30h64v-62h86v62h60v-26h74v60h60v142H0ZM820 380v-40h72v-50h78v34h60v-58h90v70h80v184H820Z"/>
+        <path d="M1046 266v-70l26-18 26 18v70Z"/>
+      </g>
+      <g>
+        <path d="M470 110h250v410H470Z" fill="var(--wall)"/><path d="M720 110h54v410h-54Z" fill="var(--side)"/>
+        <path d="M458 98h328v16H458Z" fill="var(--roof)"/>
+        <g fill="var(--pane)"><path d="M500 232h76v56h-76ZM612 232h76v56h-76ZM500 324h76v56h-76ZM612 324h76v56h-76ZM612 142h76v56h-76Z"/></g>
+        <path d="M500 142h76v56h-76Z" fill="var(--lit)"/>
+        <path d="M500 142h34q-4 30-12 56h-22Z" fill="var(--curtain)"/><path d="M576 142h-20q2 30 8 56h12Z" fill="var(--curtain)"/>
+        <circle cx="546" cy="172" r="9" fill="var(--hair)"/><path d="M532 198q2-18 14-18t15 18Z" fill="var(--hair)"/>
+        <path d="M558 184l12-16" stroke="var(--hair)" stroke-width="5" stroke-linecap="round"/>
+        <g fill="var(--side)"><path d="M492 200h92v7h-92ZM604 200h92v7h-92ZM492 290h92v7h-92ZM604 290h92v7h-92ZM492 382h92v7h-92ZM604 382h92v7h-92Z"/></g>
+        <path d="M470 410h250v24H470Z" fill="var(--awn)"/><path d="M490 434h210v86H490Z" fill="var(--pane)"/>
+      </g>
+      <rect y="470" width="1200" height="50" fill="var(--road)"/>
+      <g fill="var(--hair)"><circle cx="262" cy="410" r="10"/><path d="M250 422h24l7 42h-38Z"/><path d="M252 462h7v24h-7ZM266 462h7v24h-7Z"/><path d="M276 442h20v15h-20Z"/><path d="M272 426l20-22" stroke="var(--hair)" stroke-width="5" stroke-linecap="round"/></g>
+    </svg>
+    <div class="title">
+      <h1>休庭之後</h1>
+      <p>《魔法少女的魔女審判》非官方同人小說</p>
+    </div>
+  </header>
+  <section class="bar">
+    <a id="resume" href="#after-1">從第一章開始讀</a>
+    <p id="stat"></p>
+  </section>
+  <section class="shelf">
+    <div class="tools">
+      <div class="tabs" role="group" aria-label="篩選">
+        <button type="button" data-f="all" aria-pressed="true">全部</button><button type="button" data-f="長篇" aria-pressed="false">長篇</button><button type="button" data-f="番外" aria-pressed="false">番外</button><button type="button" data-f="reading" aria-pressed="false">讀到一半</button>
+      </div>
+      <input id="q" type="search" placeholder="找書名" aria-label="找書名" autocomplete="off">
+    </div>
+    <p class="note">依故事裡的時間排列。全部作品都含遊戲原作的劇透。</p>
+    <div id="list"><p>載入中</p></div>
+  </section>
+  <footer>非官方的粉絲創作，與原作公司無關。原作與角色的權利屬於原權利人。閱讀紀錄只存在這台裝置的瀏覽器裡。</footer>
+</main>
+
+<main id="book" hidden></main>
+
+<div id="reader" hidden>
+  <div class="top ui"><a id="back" href="#" aria-label="回目錄">‹</a><div id="rt"></div><button type="button" id="btoc">目錄</button></div>
+  <div id="page" tabindex="0"><article id="text"></article></div>
+  <div class="bottom ui"><button type="button" id="prev">上一章</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="閱讀進度"><output id="pct">0%</output><button type="button" id="next">下一章</button><button type="button" id="bset">顯示</button></div>
+</div>
+
+<dialog id="toc" aria-label="目錄"></dialog>
+<dialog id="set" aria-label="顯示設定">
+  <form method="dialog"><h2>顯示設定</h2><button class="x">完成</button></form>
+  <div class="row"><label for="s-size">文字大小</label><div class="step"><button type="button" data-d="-1" aria-label="縮小">小</button><input id="s-size" type="range" min="13" max="36"><button type="button" data-d="1" aria-label="放大">大</button><output id="o-size"></output></div></div>
+  <div class="row"><span>字體</span><div class="seg" data-k="font"><button type="button" data-v="ming">明體</button><button type="button" data-v="hei">黑體</button><button type="button" data-v="kai">楷體</button><button type="button" data-v="yuan">圓體</button></div></div>
+  <div class="row"><span>排版方向</span><div class="seg" data-k="dir"><button type="button" data-v="h">橫排</button><button type="button" data-v="v">直排</button></div></div>
+  <div class="row"><span>背景</span><div class="seg" data-k="theme"><button type="button" data-v="auto">自動</button><button type="button" data-v="light">白</button><button type="button" data-v="sepia">米黃</button><button type="button" data-v="dark">夜間</button></div></div>
+  <div class="row"><span>行距</span><div class="seg" data-k="lh"><button type="button" data-v="1.6">窄</button><button type="button" data-v="1.95">中</button><button type="button" data-v="2.4">寬</button></div></div>
+  <div class="row"><span>段落</span><div class="seg" data-k="para"><button type="button" data-v="gap">空行</button><button type="button" data-v="indent">縮排</button></div></div>
+  <div class="row"><span>頁邊留白</span><div class="seg" data-k="pad"><button type="button" data-v="s">少</button><button type="button" data-v="m">中</button><button type="button" data-v="l">多</button></div></div>
+  <div class="row"><span>點左右翻頁</span><div class="seg" data-k="tap"><button type="button" data-v="1">開</button><button type="button" data-v="0">關</button></div></div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
