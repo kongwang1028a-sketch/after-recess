@@ -5,7 +5,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 // 設定與閱讀紀錄（pos：每部作品最後讀到的章與段落；done：讀完的章）
-const S=Object.assign({size:19,font:'ming',dir:'h',theme:'auto',lh:'1.95',para:'gap',pad:'m',tap:'1'},load('ato-set',{}));
+const S=Object.assign({size:19,font:'ming',dir:'h',theme:'auto',lh:'1.95',para:'gap',pad:'m',tap:'1',ruby:'1',look:'1'},load('ato-set',{}));
 const pos=load('ato-pos',{}), done=load('ato-done',{});
 let cat=[], cur=null, filter='all', quiet=0;
 const files={};
@@ -37,6 +37,7 @@ function apply(){
   st.setProperty('--ff',f[ja?3:1]); st.setProperty('--fs',S.size+'px'); st.setProperty('--lh',S.lh);
   st.setProperty('--pad',{s:'12px',m:'24px',l:'clamp(32px,9vw,96px)'}[S.pad]);
   r.classList.toggle('v',S.dir==='v'); r.classList.toggle('indent',S.para==='indent');
+  r.classList.toggle('noruby',S.ruby!=='1'); r.classList.toggle('study',S.look==='1');
   for(const g of document.querySelectorAll('.seg')) for(const b of g.children) b.setAttribute('aria-pressed',S[g.dataset.k]===b.dataset.v);
   $('s-size').value=S.size; $('o-size').value=S.size;
 }
@@ -158,6 +159,8 @@ function page(n){
 P.addEventListener('wheel',e=>{ if(vert()&&!e.ctrlKey&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){ e.preventDefault(); P.scrollLeft-=e.deltaY*(e.deltaMode?S.size*2:1); } },{passive:false});
 P.addEventListener('click',e=>{
   if(e.target.closest('a,button')||String(getSelection())) return;
+  const sn=S.look==='1'&&e.target.closest('.sn'); if(sn) return look(sn,e.target.closest('.tk'));
+  if(!$('look').hidden) return unlook();
   const x=e.clientX/innerWidth;
   if(S.tap==='1'&&x<.3) return page(vert()?1:-1);
   if(S.tap==='1'&&x>.7) return page(vert()?-1:1);
@@ -166,6 +169,7 @@ P.addEventListener('click',e=>{
 addEventListener('keydown',e=>{
   if(!cur||document.querySelector('dialog[open]')||e.target.matches('input')||e.ctrlKey||e.metaKey||e.altKey) return;
   const v=vert(), k=e.key;
+  if(k==='Escape'&&!$('look').hidden) return unlook();
   const n={ArrowLeft:v?1:-1,ArrowRight:v?-1:1,PageDown:1,PageUp:-1,' ':e.shiftKey?-1:1}[k];
   if(k===' '&&e.target.matches('button,a')) return;
   if(n){ e.preventDefault(); page(n); }
@@ -182,9 +186,77 @@ const near=(w,c,d)=>{ // 前後章；長篇讀完接故事時間上的下一部
 const para=s=>{const t=esc(s);return s==='＊'?'<p class="br">＊</p>':'<p>'+t.replace(/(?<![0-9A-Za-z&#.:/])\d{2}(?![0-9A-Za-z;.:/])/g,'<span class="tcy">$&</span>')+'</p>'};
 function chap(w,c){
   const d=files[w.id][c-1], n=c===w.ch.length&&near(w,c,1);
-  return `<section data-c="${c}"><h2>${w.no?`<small>${esc(w.no)}</small>${esc(w.title)}`:`<small>${esc(w.title)}${d.g?'　'+esc(d.g):''}</small>${esc(d.t)}`}</h2>${d.p.map(para).join('')}${c<w.ch.length?'':`<div class="end">${n?`<a class="go" href="#${n.id}">接著讀　${esc(n.t)}</a>`:''}<a href="#${w.no?'':w.id}">${w.no?'回書架':'回目錄'}</a></div>`}</section>`;
+  return `<section data-c="${c}"><h2>${w.no?`<small>${esc(w.no)}</small>${esc(w.title)}`:`<small>${esc(w.title)}${d.g?'　'+esc(d.g):''}</small>${esc(d.t)}`}</h2>${(study[w.id+'-'+c]?.p.map((p,i)=>p?spara(p,i,w.id+'-'+c):para(d.p[i]))||d.p.map(para)).join('')}${c<w.ch.length?'':`<div class="end">${n?`<a class="go" href="#${n.id}">接著讀　${esc(n.t)}</a>`:''}<a href="#${w.no?'':w.id}">${w.no?'回書架':'回目錄'}</a></div>`}</section>`;
+}
+/* ---------- 中日切換與日文學習 ---------- */
+const PAIR={after:'ja',ja:'after'}, HAS={'ja-1':1}, study={}; // HAS：有單字資料的章
+let words=load('ato-words',[]);
+const saved=w=>words.some(x=>x.b===w[0]&&x.g===w[3]);
+const rub=s=>esc(s).replace(/\{([^|}]+)\|([^}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>');
+const kana=s=>s.replace(/\{[^|}]+\|([^}]+)\}/g,'$1'), plain=s=>s.replace(/\{([^|}]+)\|[^}]+\}/g,'$1');
+const spara=(ss,i,k)=>'<p>'+ss.map(([,t],j)=>`<span class="sn" data-at="${k}/${i}/${j}">${t.map((x,n)=>typeof x==='string'?esc(x):`<span class="tk${saved(study[k].w[x[1]])?' sv':''}" data-n="${n}">${rub(x[0])}</span>`).join('')}</span>`).join('')+'</p>';
+function say(t,b){
+  const sy=window.speechSynthesis, vs=sy?sy.getVoices():[], v=vs.find(x=>/^ja/i.test(x.lang));
+  if(!sy||(vs.length&&!v)){ b.textContent='這台裝置沒有日文語音'; b.disabled=true; return; }
+  sy.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang='ja-JP'; if(v) u.voice=v; u.rate=.85; sy.speak(u);
+}
+window.speechSynthesis?.getVoices();
+let now=null; // 目前點到的 {w 單字, x 原文寫法, s 句子原文, z 句子中文}
+function look(sn,tk){
+  const [k,i,j]=sn.dataset.at.split('/'), d=study[k], [z,t]=d.p[i][j], x=tk&&t[tk.dataset.n], w=x&&d.w[x[1]], L=$('look');
+  for(const e of T.querySelectorAll('.on')) e.classList.remove('on');
+  sn.classList.add('on'); tk?.classList.add('on');
+  now={w,x:x&&x[0],s:t.map(y=>typeof y==='string'?y:plain(y[0])).join(''),z};
+  L.innerHTML=(w?`<div class="lw"><div><b lang="ja">${rub(x[0])}</b>${w[0]!==plain(x[0])?`<span class="dim">原形 <span lang="ja">${esc(w[0])}（${esc(w[1])}）</span></span>`:''}<span class="dim">${esc(w[2])}</span></div><p>${esc(w[3])}</p><div class="lb"><button type="button" data-a="word">念單字</button><button type="button" data-a="save" aria-pressed="${saved(w)}">${saved(w)?'已收藏':'收藏單字'}</button></div></div>`:'')
+   +`<div class="ls"><p>${esc(z)}</p><div class="lb"><button type="button" data-a="sent">念句子</button><button type="button" data-a="vocab">單字本${words.length?' '+words.length:''}</button><button type="button" data-a="close">關閉</button></div></div>`;
+  show(tk||sn);
+}
+function show(el){ // 面板不要蓋住點到的字
+  const L=$('look'), v=vert(), r=el?.getBoundingClientRect(); L.hidden=false;
+  L.classList.toggle('up',!!(v&&r&&r.top+r.height/2>innerHeight/2));
+  if(r&&!v){ const o=r.bottom+12-(innerHeight-L.offsetHeight); if(o>0){ quiet++; to(at()+o); setTimeout(()=>{quiet--;lastAt=at()},120); } }
+}
+function unlook(){ $('look').hidden=true; now=null; window.speechSynthesis?.cancel(); for(const e of T.querySelectorAll('.on')) e.classList.remove('on'); }
+function marks(){ for(const e of T.querySelectorAll('.tk')){ const [k,i,j]=e.parentNode.dataset.at.split('/'), d=study[k]; e.classList.toggle('sv',saved(d.w[d.p[i][j][1][e.dataset.n][1]])); } }
+$('look').addEventListener('click',e=>{
+  const b=e.target.closest('button'), a=b?.dataset.a; if(!a) return;
+  if(a==='close') return unlook();
+  if(a==='vocab') return vocab();
+  if(a==='sent') return say(now.s,b);
+  if(a==='word') return say(kana(now.x),b);
+  const w=now.w, h=saved(w);
+  words=h?words.filter(x=>!(x.b===w[0]&&x.g===w[3])):[{b:w[0],r:w[1],p:w[2],g:w[3],s:now.s,z:now.z},...words];
+  save('ato-words',words); marks(); b.setAttribute('aria-pressed',!h); b.textContent=h?'收藏單字':'已收藏';
+  $('look').querySelector('[data-a=vocab]').textContent='單字本'+(words.length?' '+words.length:'');
+});
+let mask=false;
+function vocab(){
+  const V=$('vocab');
+  V.innerHTML=`<div class="vh"><h2>單字本</h2>${words.length?`<button type="button" data-a="mask" aria-pressed="${mask}">遮住中文</button>`:''}<button type="button" class="x" data-a="close">關閉</button></div>`
+   +(words.length?`<ul class="${mask?'mask':''}">${words.map((w,i)=>`<li data-i="${i}"><div class="lw"><div><b lang="ja">${esc(w.b)}</b>${w.r!==w.b?`<span lang="ja">${esc(w.r)}</span>`:''}<span class="dim">${esc(w.p)}</span></div><p class="m">${esc(w.g)}</p></div><p class="ex" lang="ja">${esc(w.s)}</p><p class="ex m">${esc(w.z)}</p><div class="lb"><button type="button" data-a="word">念單字</button><button type="button" data-a="sent">念句子</button><button type="button" data-a="del">刪除</button></div></li>`).join('')}</ul>`:'<p>還沒有單字。讀日文時點一個字，再按「收藏單字」，就會出現在這裡。</p>')
+   +'<p class="dim">單字只存在這台裝置的瀏覽器裡。</p>';
+  if(!V.open) V.showModal();
+}
+$('vocab').addEventListener('click',e=>{
+  const V=$('vocab'), b=e.target.closest('button'), a=b?.dataset.a, w=words[e.target.closest('li')?.dataset.i];
+  if(e.target===V||a==='close') return V.close();
+  if(a==='mask'){ mask=!mask; vocab(); }
+  else if(a==='word') say(w.r,b); else if(a==='sent') say(w.s,b);
+  else if(a==='del'){ const y=V.scrollTop; words=words.filter(x=>x!==w); save('ato-words',words); marks(); vocab(); V.scrollTop=y; }
+  else if(!b&&mask) e.target.closest('.m')?.classList.toggle('see');
+});
+$('vocab').addEventListener('close',()=>{ window.speechSynthesis?.cancel(); const b=$('look').querySelector('[data-a=vocab]'); if(b) b.textContent='單字本'+(words.length?' '+words.length:''); const s=$('look').querySelector('[data-a=save]'); if(s&&now?.w){ const h=saved(now.w); s.setAttribute('aria-pressed',h); s.textContent=h?'已收藏':'收藏單字'; } });
+$('blang').onclick=()=>{ // 換語言，停在同一段
+  const t=cur&&by(PAIR[cur.w.id]); if(!t) return; const a=anchor(), c=cur.c;
+  pos[t.id]={c,i:a.i,f:a.f,r:Math.min(.9,ratio())}; save('ato-pos',pos); location.replace('#'+t.id+'-'+c);
+};
+function hint(){
+  if(!HAS[cur.w.id+'-'+cur.c]||S.look!=='1'||load('ato-hint',0)) return;
+  save('ato-hint',1); $('look').innerHTML='<div class="ls"><p>點一個日文單字，這裡會顯示讀音、意思和整句中文。要關掉假名或點字翻譯，請按「顯示」。</p><div class="lb"><button type="button" data-a="close">知道了</button></div></div>'; show();
 }
 function head(){
+  const pair=by(PAIR[cur.w.id]); $('blang').hidden=!pair; $('blang').textContent=cur.w.lang==='ja'?'中文':'日文';
+  $('jset').hidden=!T.querySelector('.sn');
   const {w,c}=cur, t=w.no?w.title:w.ch[c-1][0];
   $('rt').textContent=t; document.title=t+'｜'+(w.no||w.title);
   $('prev').disabled=!near(w,c,-1); $('next').disabled=!near(w,c,1);
@@ -194,14 +266,16 @@ async function read(w,c){
   try{
     $('home').hidden=$('book').hidden=true; $('reader').hidden=false; document.body.style.overflow='hidden';
     if(!files[w.id]){ T.innerHTML='<p>載入中</p>'; const r=await fetch('books/'+w.id+'.json'); if(!r.ok) throw 0; files[w.id]=await r.json(); }
-    if(read.tok!==tok) return;
+    const sk=w.id+'-'+c;
+    if(HAS[sk]&&!study[sk]) try{ const r=await fetch('books/study/'+sk+'.json'); if(r.ok) study[sk]=await r.json(); }catch{}
+    if(read.tok!==tok) return; unlook();
     cur={w,c}; T.lang=w.lang||'zh-Hant'; T.innerHTML=chap(w,c); head();
     $('back').href='#'+(w.no?'':w.id); $('back').setAttribute('aria-label',w.no?'回書架':'回作品頁'); $('btoc').hidden=!!w.no;
     $('prev').textContent=w.no?'上一篇':'上一章'; $('next').textContent=w.no?'下一篇':'下一章';
     apply(); bars(true);
     const p=pos[w.id], a=p&&p.c===c&&p.r<.97?p:null; go(a);
     if(a&&document.fonts) await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]), read.tok===tok&&!at.moved&&go(a);
-    lastAt=at(); progress(); P.focus({preventScroll:true});
+    lastAt=at(); progress(); P.focus({preventScroll:true}); hint();
   }catch{ if(read.tok===tok) T.innerHTML='<p>這一篇沒有載入成功。請檢查網路後，重新整理頁面。</p>'; }
   finally{ setTimeout(()=>{quiet--;lastAt=at()},120); }
 }
@@ -229,6 +303,8 @@ $('bset').onclick=()=>$('set').showModal();
 $('set').addEventListener('click',e=>{
   if(e.target===$('set')){ const r=$('set').getBoundingClientRect(); if(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right) $('set').close(); return; }
   const b=e.target.closest('button'); if(!b) return;
+  if('vocab' in b.dataset){ $('set').close(); return vocab(); }
+  if(b.parentNode.dataset.k==='look') unlook();
   if(b.dataset.v) change(b.parentNode.dataset.k,b.dataset.v);
   if(b.dataset.d) change('size',Math.min(36,Math.max(13,S.size+ +b.dataset.d)));
 });

@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="touch.png?v=4">
 <meta name="apple-mobile-web-app-title" content="休庭之後">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 
@@ -52,9 +52,10 @@
 <main id="book" hidden></main>
 
 <div id="reader" hidden>
-  <div class="top ui"><a id="back" href="#" aria-label="回目錄">‹</a><div id="rt"></div><button type="button" id="btoc">目錄</button></div>
+  <div class="top ui"><a id="back" href="#" aria-label="回目錄">‹</a><div id="rt"></div><button type="button" id="blang" hidden></button><button type="button" id="btoc">目錄</button></div>
   <div id="page" tabindex="0"><article id="text"></article></div>
   <div class="bottom ui"><button type="button" id="prev">上一章</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="閱讀進度"><output id="pct">0%</output><button type="button" id="next">下一章</button><button type="button" id="bset">顯示</button></div>
+  <section id="look" aria-label="單字與翻譯" aria-live="polite" hidden></section>
 </div>
 
 <dialog id="toc" aria-label="目錄"></dialog>
@@ -64,8 +65,10 @@
   <div class="row"><div class="f"><span>背景</span><div class="seg" data-k="theme"><button type="button" data-v="auto">自動</button><button type="button" data-v="light">白</button><button type="button" data-v="sepia">米黃</button><button type="button" data-v="dark">夜間</button></div></div></div>
   <div class="row"><div class="f"><span>行距</span><div class="seg" data-k="lh"><button type="button" data-v="1.6">窄</button><button type="button" data-v="1.95">中</button><button type="button" data-v="2.4">寬</button></div></div><div class="f"><span>留白</span><div class="seg" data-k="pad"><button type="button" data-v="s">少</button><button type="button" data-v="m">中</button><button type="button" data-v="l">多</button></div></div></div>
   <div class="row"><div class="f"><span>方向</span><div class="seg" data-k="dir"><button type="button" data-v="h">橫排</button><button type="button" data-v="v">直排</button></div></div><div class="f"><span>段落</span><div class="seg" data-k="para"><button type="button" data-v="gap">空行</button><button type="button" data-v="indent">縮排</button></div></div><div class="f"><span>翻頁</span><div class="seg" data-k="tap"><button type="button" data-v="1">點按</button><button type="button" data-v="0">關</button></div></div></div>
+  <div class="row" id="jset" hidden><div class="f"><span>假名</span><div class="seg" data-k="ruby"><button type="button" data-v="1">開</button><button type="button" data-v="0">關</button></div></div><div class="f"><span>點字翻譯</span><div class="seg" data-k="look"><button type="button" data-v="1">開</button><button type="button" data-v="0">關</button></div></div><button type="button" class="x" data-vocab>單字本</button></div>
 </dialog>
+<dialog id="vocab" aria-label="單字本"></dialog>
 
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

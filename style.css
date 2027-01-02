@@ -96,3 +96,24 @@ dialog::backdrop{background:#0006}
 .br path,.tw{fill:none;stroke:#8d5f4c;stroke-linecap:round}.tw{stroke:#a8795a;stroke-width:1.6}.cx{fill:#a13a55}
 .ve{fill:none;stroke:#f29ab5;stroke-width:.7;opacity:.6}.sf{stroke:#d9486f;stroke-width:.9}.sd{fill:#f3c95f}
 @media(max-width:600px){.hero{min-height:568px;align-items:start;padding-top:128px}.ly{height:226px;left:-22px;bottom:-62px}.sa{width:214px}}
+
+/* 日文學習 */
+.study .sn{cursor:pointer}
+.sn.on{background:var(--tint)}.tk.on{background:var(--accent);color:var(--on);border-radius:3px}.tk.on rt{color:var(--accent)}
+.tk.sv{text-decoration:underline dotted var(--accent) 2px;text-underline-offset:.25em}
+rt{font-size:.5em;color:var(--dim);user-select:none;-webkit-user-select:none}
+.noruby #text rt{display:none}
+#look{position:absolute;left:0;right:0;bottom:0;z-index:3;background:var(--bg);border-top:1px solid var(--line);padding:12px max(16px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-bottom));max-height:52%;overflow:auto;box-shadow:0 -4px 20px #0002}
+#look.up{bottom:auto;top:0;border-top:0;border-bottom:1px solid var(--line);padding-top:max(12px,env(safe-area-inset-top))}
+#look>div{max-width:40em;margin:auto}
+.lw>div:first-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.lw b{font:700 24px/1.6 "Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif}
+.lw p,.ls p{margin:4px 0}.ls p{font-size:17px}
+.lw+.ls{border-top:1px solid var(--line);margin-top:8px!important;padding-top:8px}
+.lb{display:flex;flex-wrap:wrap;gap:8px}
+.lb button,.vh button:not(.x){border:1px solid var(--line);border-radius:6px;min-height:44px}
+#vocab{width:min(560px,100%);max-width:100%;max-height:86dvh;margin:auto;border-radius:12px;overflow:auto}
+.vh{display:flex;align-items:center;gap:8px}.vh h2{flex:1;font-size:20px}
+#vocab ul{list-style:none;margin:8px 0;padding:0}#vocab li{border-top:1px solid var(--line);padding:12px 0}
+.ex{margin:4px 0}.ex.m{color:var(--dim)}
+.mask .m:not(.see){background:var(--line);color:transparent;border-radius:4px;cursor:pointer}
